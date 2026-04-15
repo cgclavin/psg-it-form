@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PSG × IT — Submit a Project</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #f4f4f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 40px 16px 60px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      width: 100%;
+      max-width: 660px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: #1a1a1a;
+      padding: 22px 28px;
+    }
+    .card-header h1 { color: #fff; font-size: 16px; font-weight: 600; }
+    .card-header p  { color: #888; font-size: 12px; margin-top: 4px; }
+
+    .card-body { padding: 28px; }
+
+    .field { margin-bottom: 18px; }
+
+    label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #444;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+    label .req { color: #c00020; margin-left: 2px; }
+
+    input[type="text"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #e4e4e7;
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-family: inherit;
+      color: #1a1a1a;
+      background: #fafafa;
+      outline: none;
+      transition: border-color 0.15s;
+      appearance: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #1a1a1a;
+      background: #fff;
+    }
+    textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    /* Audience toggle */
+    .toggle-group { display: flex; gap: 8px; }
+    .toggle-btn {
+      flex: 1;
+      padding: 9px 6px;
+      border: 1.5px solid #e4e4e7;
+      border-radius: 7px;
+      background: #fafafa;
+      font-size: 13px;
+      font-family: inherit;
+      color: #666;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .toggle-btn:hover { border-color: #aaa; color: #1a1a1a; }
+    .toggle-btn.sel-internal { background: #D9E1F2; border-color: #1F3864; color: #1F3864; font-weight: 700; }
+    .toggle-btn.sel-external { background: #EAD1DC; border-color: #4A235A; color: #4A235A; font-weight: 700; }
+    .toggle-btn.sel-both     { background: #D6EAF8; border-color: #1B4F72; color: #1B4F72; font-weight: 700; }
+
+    /* Tool chips */
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 8px; }
+    .chip {
+      padding: 5px 12px;
+      border: 1.5px solid #e4e4e7;
+      border-radius: 20px;
+      font-size: 12px;
+      font-family: inherit;
+      color: #555;
+      background: #fafafa;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .chip:hover { border-color: #999; color: #1a1a1a; }
+    .chip.on { background: #1a1a1a; border-color: #1a1a1a; color: #fff; }
+
+    .add-tool { display: flex; gap: 8px; margin-top: 4px; }
+    .add-tool input { flex: 1; font-size: 13px; padding: 8px 10px; }
+    .add-tool button {
+      padding: 8px 14px;
+      background: #f0f0f0;
+      border: 1.5px solid #e4e4e7;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-family: inherit;
+      cursor: pointer;
+      color: #444;
+      font-weight: 500;
+    }
+    .add-tool button:hover { background: #e0e0e0; }
+
+    .hint { font-size: 11.5px; color: #999; margin-top: 5px; }
+
+    hr { border: none; border-top: 1px solid #f0f0f0; margin: 22px 0; }
+
+    .btn-submit {
+      background: #1a1a1a;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 30px;
+      font-size: 14px;
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-submit:hover    { background: #333; }
+    .btn-submit:disabled { background: #aaa; cursor: not-allowed; }
+
+    /* Success */
+    #success {
+      display: none;
+      text-align: center;
+      padding: 52px 28px;
+    }
+    #success .icon { font-size: 44px; margin-bottom: 14px; }
+    #success h2 { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+    #success p  { font-size: 13.5px; color: #777; margin-bottom: 24px; }
+    .btn-reset {
+      background: #f4f4f5;
+      color: #1a1a1a;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 22px;
+      font-size: 13.5px;
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-reset:hover { background: #e8e8ea; }
+
+    @media (max-width: 500px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .card-body { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+
+  <div class="card-header">
+    <h1>PSG × IT — Submit a Project</h1>
+    <p>Portfolio Support Group · Advent International · Submissions go directly into the shared tracker</p>
+  </div>
+
+  <div class="card-body" id="form-body">
+
+    <div class="field">
+      <label>Project Name <span class="req">*</span></label>
+      <input type="text" id="f-name" placeholder="e.g. Interview Support Tool" />
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label>Status <span class="req">*</span></label>
+        <select id="f-status">
+          <option value="">Select…</option>
+          <option>Planning</option>
+          <option>Active</option>
+          <option>On Hold</option>
+          <option>Complete</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Priority <span class="req">*</span></label>
+        <select id="f-priority">
+          <option value="">Select…</option>
+          <option>High</option>
+          <option>Medium</option>
+          <option>Low</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Internal or External</label>
+      <div class="toggle-group">
+        <button type="button" class="toggle-btn sel-internal" data-val="Internal" onclick="pickAudience(this)">Internal</button>
+        <button type="button" class="toggle-btn"             data-val="External" onclick="pickAudience(this)">External</button>
+        <button type="button" class="toggle-btn"             data-val="Both"     onclick="pickAudience(this)">Both</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label>PSG Lead</label>
+        <input type="text" id="f-psg" placeholder="Name" />
+      </div>
+      <div class="field">
+        <label>IT Lead</label>
+        <input type="text" id="f-it" placeholder="Name" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label>Phase</label>
+        <input type="text" id="f-phase" placeholder="e.g. Active, Planning, Concept" />
+      </div>
+      <div class="field">
+        <label>Target Date</label>
+        <input type="date" id="f-date" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Tools / Tech Stack</label>
+      <div class="chips" id="chips"></div>
+      <div class="add-tool">
+        <input type="text" id="custom-tool" placeholder="Add another tool…" />
+        <button type="button" onclick="addCustom()">Add</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>ROI / Notes</label>
+      <textarea id="f-roi" placeholder="- Reduces recruiter prep time&#10;- Consistent scoring across portcos&#10;- Scales without adding headcount"></textarea>
+      <p class="hint">One bullet per line</p>
+    </div>
+
+    <hr />
+
+    <button class="btn-submit" id="submit-btn" onclick="submit()">Submit Project</button>
+
+  </div>
+
+  <div id="success">
+    <div class="icon">✅</div>
+    <h2>Project submitted</h2>
+    <p>It's been added to the PSG × IT shared tracker.</p>
+    <button class="btn-reset" onclick="reset()">Submit another</button>
+  </div>
+
+</div>
+
+<script>
+  // ── Supabase config ──────────────────────────────────────────────────────────
+  const SUPABASE_URL  = 'https://mnircxrtzyxzyqqvapaw.supabase.co'
+  const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1uaXJjeHJ0enl4enlxcXZhcGF3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxOTI3MDIsImV4cCI6MjA5MTc2ODcwMn0.j640NU4zjZNS1bE63r3_uW4_5QdZ_LIIN91GEocDiRc'
+  // ──────────────────────────────────────────────────────────────────────────
+
+  const TOOLS = [
+    'GitHub','Supabase','Cloudflare','Azure','Azure OpenAI',
+    'Vercel','Next.js','SharePoint','Microsoft 365','Copilot',
+    'Power Automate','AWS','Databricks','Power BI','Okta','Custom API'
+  ]
+
+  let selectedTools = []
+  let audience = 'Internal'
+
+  // Build tool chips
+  const chipContainer = document.getElementById('chips')
+  TOOLS.forEach(t => {
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.className = 'chip'
+    b.textContent = t
+    b.onclick = () => {
+      if (selectedTools.includes(t)) {
+        selectedTools = selectedTools.filter(x => x !== t)
+        b.classList.remove('on')
+      } else {
+        selectedTools.push(t)
+        b.classList.add('on')
+      }
+    }
+    chipContainer.appendChild(b)
+  })
+
+  function addCustom() {
+    const input = document.getElementById('custom-tool')
+    const val = input.value.trim()
+    if (!val || selectedTools.includes(val)) { input.value = ''; return }
+    selectedTools.push(val)
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.className = 'chip on'
+    b.textContent = val
+    b.onclick = () => {
+      selectedTools = selectedTools.filter(x => x !== val)
+      b.classList.remove('on')
+    }
+    chipContainer.appendChild(b)
+    input.value = ''
+  }
+
+  document.getElementById('custom-tool').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); addCustom() }
+  })
+
+  function pickAudience(btn) {
+    document.querySelectorAll('.toggle-btn').forEach(b =>
+      b.classList.remove('sel-internal','sel-external','sel-both'))
+    audience = btn.dataset.val
+    btn.classList.add(
+      audience === 'Internal' ? 'sel-internal' :
+      audience === 'External' ? 'sel-external' : 'sel-both'
+    )
+  }
+
+  async function submit() {
+    const name     = document.getElementById('f-name').value.trim()
+    const status   = document.getElementById('f-status').value
+    const priority = document.getElementById('f-priority').value
+
+    if (!name)     { alert('Please enter a project name.'); return }
+    if (!status)   { alert('Please select a status.'); return }
+    if (!priority) { alert('Please select a priority.'); return }
+
+    const btn = document.getElementById('submit-btn')
+    btn.disabled = true
+    btn.textContent = 'Submitting…'
+
+    const payload = {
+      name:      name,
+      audience:  audience,
+      priority:  priority,
+      status:    status,
+      psg_lead:  document.getElementById('f-psg').value.trim()   || null,
+      it_lead:   document.getElementById('f-it').value.trim()    || null,
+      tools:     selectedTools,
+      target_date: document.getElementById('f-date').value       || null,
+      phase:     document.getElementById('f-phase').value.trim() || null,
+      roi:       document.getElementById('f-roi').value.trim()   || null,
+    }
+
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/projects`, {
+      method: 'POST',
+      headers: {
+        'Content-Type':  'application/json',
+        'apikey':        SUPABASE_ANON,
+        'Authorization': `Bearer ${SUPABASE_ANON}`,
+        'Prefer':        'return=minimal'
+      },
+      body: JSON.stringify(payload)
+    })
+
+    if (!res.ok) {
+      const err = await res.text()
+      alert('Submission failed: ' + err)
+      btn.disabled = false
+      btn.textContent = 'Submit Project'
+      return
+    }
+
+    document.getElementById('form-body').style.display = 'none'
+    document.getElementById('success').style.display = 'block'
+  }
+
+  function reset() {
+    document.getElementById('f-name').value    = ''
+    document.getElementById('f-status').value  = ''
+    document.getElementById('f-priority').value = ''
+    document.getElementById('f-psg').value     = ''
+    document.getElementById('f-it').value      = ''
+    document.getElementById('f-phase').value   = ''
+    document.getElementById('f-date').value    = ''
+    document.getElementById('f-roi').value     = ''
+    selectedTools = []
+    audience = 'Internal'
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('on'))
+    document.querySelectorAll('.toggle-btn').forEach(b =>
+      b.classList.remove('sel-internal','sel-external','sel-both'))
+    document.querySelector('[data-val="Internal"]').classList.add('sel-internal')
+    document.getElementById('submit-btn').disabled = false
+    document.getElementById('submit-btn').textContent = 'Submit Project'
+    document.getElementById('form-body').style.display = 'block'
+    document.getElementById('success').style.display = 'none'
+  }
+</script>
+</body>
+</html>
